@@ -1,0 +1,65 @@
+{
+  "name": "@lumitone/desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LumiTone 拾光调色 Windows 桌面端",
+  "author": "SimpleStar666",
+  "license": "MIT",
+  "main": "main.cjs",
+  "scripts": {
+    "sync": "node sync-web.mjs",
+    "start": "electron .",
+    "dist": "node sync-web.mjs && electron-builder --win nsis --x64",
+    "dist:portable": "node sync-web.mjs && electron-builder --win portable --x64"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.lumitone.app",
+    "productName": "LumiTone",
+    "copyright": "Copyright © 2026 LumiTone",
+    "directories": {
+      "output": "../../release/win",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "dist-web/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "compression": "normal",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "LumiTone-Setup-${version}-x64.${ext}"
+    },
+    "portable": {
+      "artifactName": "LumiTone-Portable-${version}-x64.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "拾光调色 LumiTone",
+      "runAfterFinish": true,
+      "language": "2052",
+      "installerLanguages": [
+        "zh_CN"
+      ],
+      "unicode": true
+    }
+  }
+}

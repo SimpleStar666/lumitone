@@ -1,0 +1,24 @@
+# 依赖
+node_modules/
+
+# 构建产物
+apps/web/dist/
+apps/desktop/dist-web/
+release/
+android/build/
+android/app/src/main/assets/www/
+android/.gradle/
+android/local.properties
+
+# 签名密钥（请自行备份，不要提交到仓库）
+android/keystore/
+*.jks
+*.keystore
+
+# 本地临时文件与内部 QA
+.work/
+docs/_qa/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
