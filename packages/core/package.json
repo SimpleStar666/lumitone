@@ -1,6 +1,6 @@
 {
   "name": "@lumitone/core",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "LumiTone 拾光调色核心引擎：智能调色、风格配方与参考图色彩迁移",
   "type": "module",
   "main": "./src/index.js",

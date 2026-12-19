@@ -19,8 +19,8 @@ const FEATURES = [
   },
   {
     icon: Layers,
-    title: '30 款风格配方',
-    desc: '人像、胶片、电影、风景、氛围、黑白全覆盖。每张缩略图都用你的照片实时渲染，所见即所得。',
+    title: '60 款风格配方',
+    desc: '日常、人像、质感、胶片、电影、风景、美食、梦幻、千禧、油画、黑白全覆盖，每张缩略图都用你的照片实时渲染。',
   },
   {
     icon: Images,
@@ -52,7 +52,7 @@ export default function Landing({ samples, onPickPhoto, onPickSample, loadingSam
             <span className="hero-accent">不该被会员拦住。</span>
           </h1>
           <p className="hero-sub">
-            LumiTone 拾光调色是一款完全在本地运行的照片调色工具：一键智能校色、30 款即点即用的风格配方，还能上传一张参考图，把它的色调迁移到你的照片里。
+            LumiTone 拾光调色是一款完全在本地运行的照片调色工具：一键智能校色、60 款即点即用的风格配方，还能上传一张参考图，把它的色调迁移到你的照片里。
           </p>
           <div className="hero-cta">
             <button type="button" className="btn btn-primary btn-lg" onClick={onPickPhoto} data-testid="landing-pick">
@@ -156,7 +156,7 @@ export default function Landing({ samples, onPickPhoto, onPickSample, loadingSam
       </section>
 
       <footer className="landing-footer">
-        <span>LumiTone 拾光调色 · v1.0.0</span>
+        <span>LumiTone 拾光调色 · v1.1.0</span>
         <span className="footer-sep">·</span>
         <span>不登录 · 不联网 · 无水印</span>
         <span className="footer-sep">·</span>

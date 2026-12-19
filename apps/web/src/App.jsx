@@ -28,6 +28,12 @@ import { Spinner } from './components/controls.jsx';
 
 const nextFrame = () => new Promise((resolve) => setTimeout(resolve, 24));
 const yieldToPaint = () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+const defaultLook = (refStrength = 75) => ({
+  mode: 'style',
+  presetId: 'auto',
+  styleStrength: getPreset('auto').defaultStrength,
+  refStrength,
+});
 
 function isImageFile(file) {
   if (!file) return false;
@@ -57,7 +63,7 @@ export default function App() {
   const [photo, setPhoto] = useState(null);
   const [analysis, setAnalysis] = useState(null);
   const [thumbnails, setThumbnails] = useState({});
-  const [look, setLook] = useState({ mode: 'style', presetId: 'auto', styleStrength: 86, refStrength: 75 });
+  const [look, setLook] = useState(() => defaultLook());
   const [manual, setManual] = useState(() => zeroManual());
   const [reference, setReference] = useState(null);
   const [category, setCategory] = useState('featured');
@@ -92,10 +98,12 @@ export default function App() {
   const exportBusyRef = useRef(false);
 
   // 供异步流程读取的最新状态镜像
+  const photoRef = useRef(null);
   const lookRef = useRef(look);
   const referenceRef = useRef(reference);
   const analysisRef = useRef(analysis);
   const manualRef = useRef(manual);
+  useEffect(() => { photoRef.current = photo; }, [photo]);
   useEffect(() => { lookRef.current = look; }, [look]);
   useEffect(() => { referenceRef.current = reference; }, [reference]);
   useEffect(() => { analysisRef.current = analysis; }, [analysis]);
@@ -168,6 +176,7 @@ export default function App() {
       lookRef.current = nextLook;
       manualRef.current = cleanManual;
       analysisRef.current = nextAnalysis;
+      photoRef.current = newPhoto;
       gradeReqRef.current++;
 
       setPhoto(newPhoto);
@@ -440,6 +449,86 @@ export default function App() {
     });
   }, []);
 
+  // ————————————————— 返回首页（按钮 / 浏览器后退 / Android 返回键） —————————————————
+  const resetToHome = useCallback(() => {
+    loadSeqRef.current++;
+    refSeqRef.current++;
+    gradeReqRef.current++;
+    photoRef.current = null;
+    referenceRef.current = null;
+    analysisRef.current = null;
+    const nextLook = defaultLook(lookRef.current ? lookRef.current.refStrength : 75);
+    const cleanManual = zeroManual();
+    lookRef.current = nextLook;
+    manualRef.current = cleanManual;
+    exportBusyRef.current = false;
+    dragDepthRef.current = 0;
+
+    setPhoto(null);
+    setAnalysis(null);
+    setThumbnails({});
+    setReference(null);
+    setLook(nextLook);
+    setManual(cleanManual);
+    setResult(null);
+    setIsGrading(false);
+    setLoading(null);
+    setLoadingSampleId(null);
+    setRefLoading(false);
+    setCompare(false);
+    setComparePos(50);
+    setCategory('featured');
+    setInspectorTab('adjust');
+    setMobileTab('styles');
+    setExportOpen(false);
+    setExportBusy(false);
+    setExportProgress(0);
+    setExportStep('');
+    setDragOver(false);
+    setToast(null);
+    if (photoInputRef.current) photoInputRef.current.value = '';
+    if (refInputRef.current) refInputRef.current.value = '';
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const goHome = useCallback(() => {
+    if (exportBusyRef.current) {
+      showToast('正在导出照片，请稍候再返回首页', 'info');
+      return;
+    }
+    const inEditorState = Boolean(window.history.state && window.history.state.lumitone === 'editor');
+    resetToHome();
+    // 清掉编辑器对应的历史记录，浏览器后退 / Android 返回键才能形成「编辑器 → 首页」的闭环
+    if (inEditorState) window.history.back();
+  }, [resetToHome, showToast]);
+
+  useEffect(() => {
+    // 给首页一个干净的历史基线，避免残留 hash 影响首次进入编辑器
+    if (!window.history.state || !window.history.state.lumitone) {
+      window.history.replaceState({ lumitone: 'home' }, '', `${window.location.pathname}${window.location.search}`);
+    }
+    const onPopState = () => {
+      const state = window.history.state;
+      if (state && state.lumitone === 'editor') return;
+      if (!photoRef.current) return;
+      if (exportBusyRef.current) {
+        window.history.pushState({ lumitone: 'editor' }, '', '#editor');
+        showToast('正在导出照片，请稍候再返回首页', 'info');
+        return;
+      }
+      resetToHome();
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [resetToHome, showToast]);
+
+  useEffect(() => {
+    if (!photo) return;
+    if (!(window.history.state && window.history.state.lumitone === 'editor')) {
+      window.history.pushState({ lumitone: 'editor' }, '', '#editor');
+    }
+  }, [photo]);
+
   // ————————————————— 导出 —————————————————
   const openExport = useCallback(() => {
     if (!analysisRef.current) return;
@@ -662,6 +751,7 @@ export default function App() {
         canExport={Boolean(photo && analysis && !loading)}
         onPickPhoto={handlePickPhoto}
         onExport={openExport}
+        onHome={goHome}
       />
 
       {!photo ? (

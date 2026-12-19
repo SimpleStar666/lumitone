@@ -84,7 +84,7 @@ $env:Path = "$(Join-Path $jdk 'bin');$env:Path"
 
 $pkg = Get-Content (Join-Path $root 'package.json') -Raw | ConvertFrom-Json
 $version = $pkg.version
-$versionCode = 1
+$versionCode = 2
 
 Write-Host "[LumiTone] JDK: $jdk"
 Write-Host "[LumiTone] SDK: $sdk"

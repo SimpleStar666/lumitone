@@ -131,18 +131,27 @@ async function runDesktop(browser, tmpDir) {
   await page.waitForSelector('[data-testid=style-grid]', { timeout: 20000 });
   await waitStageReady(page);
   await page.waitForFunction(() => document.querySelector('[data-testid=look-summary]')?.innerText.includes('奶油人像'), null, { timeout: 10000 });
-  assert.equal(await page.locator('[data-testid=style-grid] .style-card').count(), 10, '推荐分类应有 10 款风格');
+  assert.equal(await page.locator('[data-testid=style-grid] .style-card').count(), 12, '推荐分类应有 12 款风格');
   assert.equal(await page.locator('[data-testid=preset-cream]').getAttribute('aria-pressed'), 'true');
   console.log('  ✓ 样张载入、自动分析并套用「奶油人像」');
 
   // 全部风格 + 切换青橙电影
   await page.locator('[data-testid=cat-all]').click();
   await page.waitForTimeout(200);
-  assert.equal(await page.locator('[data-testid=style-grid] .style-card').count(), 30, '全部分类应有 30 款风格');
+  assert.equal(await page.locator('[data-testid=style-grid] .style-card').count(), 60, '全部分类应有 60 款风格');
+  // 新增分类抽查：质感 / 美食 / 梦幻 / 千禧 / 油画
+  for (const [cat, minCount] of [['texture', 4], ['food', 4], ['dream', 3], ['y2k', 4], ['oil', 3]]) {
+    await page.locator(`[data-testid=cat-${cat}]`).click();
+    await page.waitForTimeout(120);
+    const n = await page.locator('[data-testid=style-grid] .style-card').count();
+    assert.ok(n >= minCount, `分类 ${cat} 至少应有 ${minCount} 款风格，实际 ${n}`);
+  }
+  await page.locator('[data-testid=cat-all]').click();
+  await page.waitForTimeout(150);
   await page.locator('[data-testid=preset-tealorange]').click();
   await page.waitForFunction(() => document.querySelector('[data-testid=look-summary]')?.innerText.includes('青橙电影'), null, { timeout: 10000 });
   await page.waitForTimeout(500);
-  console.log('  ✓ 30 款风格列表与风格切换');
+  console.log('  ✓ 60 款风格、13 个分类与风格切换');
 
   // 分屏对比与拖动
   await page.locator('[data-testid=toggle-compare]').click();
@@ -225,6 +234,23 @@ async function runDesktop(browser, tmpDir) {
   await page.waitForSelector('[data-testid=export-modal]', { state: 'detached', timeout: 5000 });
   console.log('  ✓ 快捷键 C / Ctrl+S / Esc');
 
+  // 返回首页：顶部「首页」按钮
+  await page.locator('[data-testid=go-home]').click();
+  await page.waitForSelector('[data-testid=landing-pick]', { timeout: 6000 });
+  assert.equal(await page.locator('[data-testid=style-grid]').count(), 0, '返回首页后编辑器应卸载');
+  assert.ok(!page.url().includes('#editor'), `返回首页后 URL 不应残留 #editor：${page.url()}`);
+  // 再次进入编辑器，模拟浏览器/Android 硬件返回（history.back → popstate）
+  await page.locator('[data-testid=sample-night]').scrollIntoViewIfNeeded();
+  await page.locator('[data-testid=sample-night]').click();
+  await page.waitForSelector('[data-testid=style-grid]', { timeout: 20000 });
+  await waitStageReady(page);
+  assert.ok(page.url().includes('#editor'), '进入编辑器应写入历史状态 #editor');
+  await page.evaluate(() => window.history.back());
+  await page.waitForSelector('[data-testid=landing-pick]', { timeout: 6000 });
+  await page.waitForFunction(() => !document.querySelector('[data-testid=style-grid]'), null, { timeout: 5000 });
+  assert.ok(!page.url().includes('#editor'), '后退返回首页后应清除 #editor');
+  console.log('  ✓ 顶部「首页」按钮与历史后退均可返回首页');
+
   assert.deepEqual(errors, [], `桌面端出现控制台错误：\n${errors.join('\n')}`);
   await context.close();
 }
@@ -304,6 +330,24 @@ async function runMobile(browser, tmpDir) {
   await page.waitForSelector('[data-testid=export-modal]', { state: 'detached', timeout: 10000 });
   await page.waitForFunction(() => document.querySelector('[data-testid=toast]')?.innerText.includes('已导出'), null, { timeout: 5000 });
   console.log(`  ✓ 移动端导出 PNG（${bytes.length} 字节）`);
+
+  // 移动端返回首页 + 历史后退（Android 返回键在 WebView 中走 history.back）
+  const homeVisible = await page.locator('[data-testid=go-home]').isVisible();
+  assert.equal(homeVisible, true, '移动端顶栏应显示「首页」按钮');
+  await page.locator('[data-testid=go-home]').tap();
+  await page.waitForSelector('[data-testid=landing-pick]', { timeout: 6000 });
+  await page.waitForFunction(() => !document.querySelector('[data-testid=style-grid]'), null, { timeout: 5000 });
+  assert.ok(!page.url().includes('#editor'), '移动端返回首页后 URL 不应残留 #editor');
+  await page.locator('[data-testid=sample-coffee]').scrollIntoViewIfNeeded();
+  await page.locator('[data-testid=sample-coffee]').tap();
+  await page.waitForSelector('[data-testid=mtab-styles]', { timeout: 20000 });
+  await waitStageReady(page);
+  await page.evaluate(() => window.history.back());
+  await page.waitForSelector('[data-testid=landing-pick]', { timeout: 6000 });
+  await page.waitForFunction(() => !document.querySelector('.editor-mobile'), null, { timeout: 5000 });
+  const overflowAfter = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert.ok(overflowAfter <= 1, `返回首页后不应出现横向滚动，当前溢出 ${overflowAfter}px`);
+  console.log('  ✓ 移动端「首页」按钮与历史后退均回到首页');
 
   assert.deepEqual(errors, [], `移动端出现控制台错误：\n${errors.join('\n')}`);
   await context.close();

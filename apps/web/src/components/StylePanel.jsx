@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Check, ChevronRight, LoaderCircle, Sparkles } from 'lucide-react';
-import { CATEGORIES, getPreset, listPresets } from '@lumitone/core';
+import { CATEGORIES, PRESETS, getPreset, listPresets } from '@lumitone/core';
 import { RangeSlider, StrengthSlider } from './controls.jsx';
 
 const UI_CATEGORIES = [
@@ -122,7 +122,7 @@ export default function StylePanel({
       <div className="panel-head">
         <div>
           <h2>风格库</h2>
-          <p>30 款本地配方 · 实时预览</p>
+          <p>{PRESETS.length} 款本地风格 · 实时预览</p>
         </div>
         <span className="count-pill">{items.length}</span>
       </div>

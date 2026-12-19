@@ -102,7 +102,7 @@ public class MainActivity extends Activity {
             settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         }
         String ua = settings.getUserAgentString();
-        settings.setUserAgentString(ua + " LumiToneAndroid/1.0");
+        settings.setUserAgentString(ua + " LumiToneAndroid/1.1");
 
         webView.addJavascriptInterface(new AndroidBridge(), "LumiToneAndroid");
         webView.setWebViewClient(new LocalAssetClient());
@@ -151,6 +151,8 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        // 进入编辑器时前端会 pushState(#editor)，这里 goBack() 触发 popstate，
+        // 页面回到首页而不是直接退出应用；只有已经在首页时才退出。
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
         } else {

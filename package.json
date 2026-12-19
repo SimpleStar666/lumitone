@@ -1,6 +1,6 @@
 {
   "name": "lumitone",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "LumiTone 拾光调色 —— 本地运行的智能照片调色工具（Windows / Android）",
   "license": "MIT",

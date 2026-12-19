@@ -114,8 +114,9 @@ test('参数合成、强度与手动微调层', () => {
 });
 
 test('所有风格配方合法、互有差异且不产生非法像素', () => {
-  assert.equal(PRESETS.length, 30);
+  assert.equal(PRESETS.length, 60);
   assert.equal(new Set(PRESETS.map((p) => p.id)).size, PRESETS.length);
+  assert.ok(PRESETS.length - 2 >= 58, '应包含 58 款风格配方与 2 个特殊项');
   for (const id of FEATURED_IDS) assert.ok(getPreset(id), `推荐风格 ${id} 不存在`);
   for (const c of CATEGORIES) {
     const items = listPresets(c.id);

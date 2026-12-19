@@ -186,6 +186,31 @@ img {
   min-width: 0;
 }
 
+.brand-home {
+  margin-left: -4px;
+  padding: 3px 8px 3px 4px;
+  border-radius: 11px;
+  text-align: left;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.brand-home:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.brand-home:active {
+  transform: scale(0.985);
+}
+
+.topbar-home {
+  border-color: rgba(255, 179, 71, 0.26);
+  color: var(--text);
+}
+
+.topbar-home:hover:not(:disabled) {
+  border-color: rgba(255, 179, 71, 0.45);
+}
+
 .brand-logo {
   width: 32px;
   height: 32px;
@@ -3005,6 +3030,29 @@ img {
   .toast {
     bottom: 18px;
     font-size: 12px;
+  }
+}
+
+@media (max-width: 600px) {
+  .btn-label-open {
+    display: none;
+  }
+
+  .topbar-open {
+    padding: 0 11px;
+  }
+
+  .topbar-right {
+    gap: 6px;
+  }
+
+  .brand-home {
+    gap: 7px;
+    padding-right: 4px;
+  }
+
+  .brand-cn {
+    display: none;
   }
 }
 
